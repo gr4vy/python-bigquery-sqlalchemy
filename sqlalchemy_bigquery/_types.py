@@ -19,7 +19,6 @@
 
 import sqlalchemy.types
 import sqlalchemy.util
-
 from google.cloud.bigquery.schema import SchemaField
 
 try:

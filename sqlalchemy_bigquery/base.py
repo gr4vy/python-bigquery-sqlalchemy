@@ -20,48 +20,47 @@
 """Integration between SQLAlchemy and BigQuery."""
 
 import datetime
-from decimal import Decimal
-import random
 import operator
+import random
+import re
 import uuid
+from decimal import Decimal
+from typing import Any
 
-from google import auth
 import google.api_core.exceptions
-from google.cloud.bigquery import dbapi, ConnectionProperty
-from google.cloud.bigquery.table import (
-    RangePartitioning,
-    TableReference,
-    TimePartitioning,
-)
-from google.api_core.exceptions import NotFound
 import packaging.version
 import sqlalchemy
 import sqlalchemy.sql.expression
 import sqlalchemy.sql.functions
 import sqlalchemy.sql.sqltypes
 import sqlalchemy.sql.type_api
-from sqlalchemy.exc import NoSuchTableError, NoSuchColumnError
-from sqlalchemy import util
-from sqlalchemy.ext.compiler import compiles
-from sqlalchemy.sql.compiler import (
-    SQLCompiler,
-    GenericTypeCompiler,
-    DDLCompiler,
-    IdentifierPreparer,
-)
-from sqlalchemy.sql.sqltypes import Integer, String, NullType, Numeric
-from sqlalchemy.engine.default import DefaultDialect, DefaultExecutionContext
-from sqlalchemy.engine.base import Engine
-from sqlalchemy.sql.schema import Column
-from sqlalchemy.sql.schema import Table
-from sqlalchemy.sql.selectable import CTE
-from sqlalchemy.sql import elements, selectable
-import re
-
-from .parse_url import parse_url
-from . import _helpers, _struct, _types
 import sqlalchemy_bigquery_vendored.sqlalchemy.postgresql.base as vendored_postgresql
-from google.cloud.bigquery import QueryJobConfig
+from google import auth
+from google.api_core.exceptions import NotFound
+from google.cloud.bigquery import ConnectionProperty, QueryJobConfig, dbapi
+from google.cloud.bigquery.table import (
+    RangePartitioning,
+    TableReference,
+    TimePartitioning,
+)
+from sqlalchemy import util
+from sqlalchemy.engine.base import Engine
+from sqlalchemy.engine.default import DefaultDialect, DefaultExecutionContext
+from sqlalchemy.exc import NoSuchColumnError, NoSuchTableError
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql import elements, selectable
+from sqlalchemy.sql.compiler import (
+    DDLCompiler,
+    GenericTypeCompiler,
+    IdentifierPreparer,
+    SQLCompiler,
+)
+from sqlalchemy.sql.schema import Column, Table
+from sqlalchemy.sql.selectable import CTE
+from sqlalchemy.sql.sqltypes import Integer, NullType, Numeric, String
+
+from . import _helpers, _types
+from .parse_url import parse_url
 
 # Illegal characters is intended to be all characters that are not explicitly
 # allowed as part of the flexible column names.
@@ -191,7 +190,7 @@ class BigQueryExecutionContext(DefaultExecutionContext):
         )
 
 
-class BigQueryCompiler(_struct.SQLCompiler, vendored_postgresql.PGCompiler):
+class BigQueryCompiler(vendored_postgresql.PGCompiler, SQLCompiler):
     compound_keywords = SQLCompiler.compound_keywords.copy()
     compound_keywords[selectable.CompoundSelect.UNION] = "UNION DISTINCT"
     compound_keywords[selectable.CompoundSelect.UNION_ALL] = "UNION ALL"
@@ -216,6 +215,10 @@ class BigQueryCompiler(_struct.SQLCompiler, vendored_postgresql.PGCompiler):
         return super(BigQueryCompiler, self).visit_insert(
             insert_stmt, asfrom=False, **kw
         )
+
+    def visit_json_getitem_op_binary(self, binary, operator_, **kw):
+        left = self.process(binary.left, **kw)
+        return f"{left}.{binary.right.value}"
 
     def visit_table_valued_alias(self, element, **kw):
         # When using table-valued functions, like UNNEST, BigQuery requires a
@@ -585,6 +588,17 @@ class BigQueryCompiler(_struct.SQLCompiler, vendored_postgresql.PGCompiler):
     def visit_mod_binary(self, binary, operator, **kw):
         return f"MOD({self.process(binary.left, **kw)}, {self.process(binary.right, **kw)})"
 
+    def visit_now_func(self, fn, **kw):
+        # BigQuery has no NOW() function, use CURRENT_TIMESTAMP instead.
+        return "CURRENT_TIMESTAMP"
+
+    def visit_try_cast(self, cast: elements.Cast, **kwargs: Any) -> str:
+        """Compile a ``SAFE_CAST`` / ``try_cast`` expression for BigQuery."""
+        return "SAFE_CAST(%s AS %s)" % (
+            self.process(cast.clause, **kwargs),
+            self.process(cast.typeclause, **kwargs),
+        )
+
 
 class BigQueryTypeCompiler(GenericTypeCompiler):
     def visit_INTEGER(self, type_, **kw):
@@ -598,7 +612,7 @@ class BigQueryTypeCompiler(GenericTypeCompiler):
     def visit_FLOAT(self, type_, **kw):
         return "FLOAT64"
 
-    visit_REAL = visit_FLOAT
+    visit_REAL = visit_DOUBLE = visit_DOUBLE_PRECISION = visit_FLOAT
 
     def visit_STRING(self, type_, **kw):
         if (type_.length is not None) and isinstance(
@@ -619,6 +633,9 @@ class BigQueryTypeCompiler(GenericTypeCompiler):
         return "BYTES"
 
     visit_VARBINARY = visit_BLOB = visit_BINARY
+
+    def visit_JSON(self, type_, **kw):
+        return "JSON"
 
     def visit_NUMERIC(self, type_, **kw):
         if (type_.precision is not None) and isinstance(
@@ -1377,6 +1394,32 @@ class BigQueryDialect(DefaultDialect):
         return view.view_query
 
 
+_BaseTryCast = getattr(elements, "TryCast", elements.Cast)
+
+
+class SafeCast(_BaseTryCast):
+    """Represent a BigQuery ``SAFE_CAST`` expression."""
+
+    __visit_name__ = "try_cast"
+    inherit_cache = True
+
+
+def safe_cast(expression: Any, type_: Any) -> SafeCast:
+    """Produce a BigQuery ``SAFE_CAST`` expression.
+
+    ``SAFE_CAST`` is identical to ``CAST``, except that it returns ``NULL``
+    instead of raising an error when a cast fails.
+
+    Args:
+        expression: A SQL expression, column, or literal to be cast.
+        type_: The target SQLAlchemy ``TypeEngine`` class or instance.
+
+    Returns:
+        A ``SafeCast`` clause element that compiles to ``SAFE_CAST(...)``.
+    """
+    return SafeCast(expression, type_)
+
+
 class unnest(sqlalchemy.sql.functions.GenericFunction):
     def __init__(self, *args, **kwargs):
         expr = kwargs.pop("expr", None)
@@ -1409,10 +1452,10 @@ else:
     from alembic.ddl.base import (
         ColumnName,
         ColumnType,
+        alter_column,
+        alter_table,
         format_column_name,
         format_type,
-        alter_table,
-        alter_column,
     )
 
     class SqlalchemyBigqueryImpl(impl.DefaultImpl):

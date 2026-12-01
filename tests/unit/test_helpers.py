@@ -12,6 +12,7 @@ import google.auth
 import google.auth.credentials
 import pytest
 from google.oauth2 import service_account
+
 from sqlalchemy_bigquery import _helpers
 
 

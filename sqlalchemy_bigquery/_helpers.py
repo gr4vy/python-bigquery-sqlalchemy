@@ -4,18 +4,17 @@
 # license that can be found in the LICENSE file or at
 # https://opensource.org/licenses/MIT.
 
+import base64
 import functools
+import json
 import re
 from typing import Optional
 
-from google.api_core import client_info
 import google.auth
+import sqlalchemy
+from google.api_core import client_info
 from google.cloud import bigquery
 from google.oauth2 import service_account
-import sqlalchemy
-import base64
-import json
-
 
 USER_AGENT_TEMPLATE = "sqlalchemy/{}"
 SCOPES = (

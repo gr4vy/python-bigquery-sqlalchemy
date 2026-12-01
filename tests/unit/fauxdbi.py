@@ -26,9 +26,9 @@ import re
 import sqlite3
 
 import google.api_core.exceptions
+import google.cloud.bigquery.dbapi.cursor
 import google.cloud.bigquery.schema
 import google.cloud.bigquery.table
-import google.cloud.bigquery.dbapi.cursor
 
 from sqlalchemy_bigquery._helpers import (
     substitute_re_method,
@@ -432,8 +432,7 @@ class FauxClient:
 
     def __get_comments(self, cursor, table_name):
         cursor.execute(
-            f"select key, comment"
-            f" from comments where key like {repr(table_name + '%')}"
+            f"select key, comment from comments where key like {repr(table_name + '%')}"
         )
 
         return {key.split(",")[1]: comment for key, comment in cursor}

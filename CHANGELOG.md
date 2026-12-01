@@ -8,11 +8,64 @@ Older versions of this project were distributed as [pybigquery][0].
 
 [1]: https://pypi.org/project/sqlalchemy-bigquery/#history
 
+## [1.18.0](https://github.com/googleapis/google-cloud-python/compare/sqlalchemy-bigquery-v1.17.3...sqlalchemy-bigquery-v1.18.0) (2026-11-12)
+
+
+### Features
+
+* **sqlalchemy-bigquery:** support BigQuery SAFE_CAST and SQLAlchemy 2.0 try_cast ([#18953](https://github.com/googleapis/google-cloud-python/issues/18953)) ([931968b](https://github.com/googleapis/google-cloud-python/commit/931968b1629f978175b43ae815659da26da9ac1d))
+* support Python 3.15 ([8fceef4](https://github.com/googleapis/google-cloud-python/commit/8fceef49c523bcc8989abf3b6b82bcf143332d50))
+
+
+### Bug Fixes
+
+* **sqlalchemy-bigquery:** compile func.now() to CURRENT_TIMESTAMP ([#18994](https://github.com/googleapis/google-cloud-python/issues/18994)) ([07df830](https://github.com/googleapis/google-cloud-python/commit/07df830df39418ca91937fe1cb25c19fcc3e950f))
+* **sqlalchemy-bigquery:** restore String bindparam type for GeoAlchemy2 0.21.0 ([#18985](https://github.com/googleapis/google-cloud-python/issues/18985)) ([edc4372](https://github.com/googleapis/google-cloud-python/commit/edc4372a4bb08eab6086e5b4d4bd4e80f68b06c1))
+
+## [1.17.3](https://github.com/googleapis/google-cloud-python/compare/sqlalchemy-bigquery-v1.17.2...sqlalchemy-bigquery-v1.17.3) (2026-10-02)
+
+
+### Performance Improvements
+
+* **sqlalchemy-bigquery:** parallelize compliance tests with worker-partitioned datasets and pytest-xdist ([#18534](https://github.com/googleapis/google-cloud-python/issues/18534)) ([855bbde](https://github.com/googleapis/google-cloud-python/commit/855bbde93ea4a5556d2843a6ea6d2b8ee118ba9a))
+
+## [1.17.2](https://github.com/googleapis/google-cloud-python/compare/sqlalchemy-bigquery-v1.17.1...sqlalchemy-bigquery-v1.17.2) (2026-08-06)
+
+
+### Bug Fixes
+
+* require Protobuf 6.33.5+ ([#17743](https://github.com/googleapis/google-cloud-python/issues/17743)) ([d267342](https://github.com/googleapis/google-cloud-python/commit/d26734293c23f06ccce048f7d9b0fa365e813410))
+
+## [1.17.1](https://github.com/googleapis/google-cloud-python/compare/sqlalchemy-bigquery-v1.17.0...sqlalchemy-bigquery-v1.17.1) (2026-07-22)
+
+
+### Bug Fixes
+
+* sqlalchemy bigquery python 3.15 compat ([#17788](https://github.com/googleapis/google-cloud-python/issues/17788)) ([14447fb](https://github.com/googleapis/google-cloud-python/commit/14447fb9edcd4b7e0680d82399af289b1145d6ed)), closes [#17786](https://github.com/googleapis/google-cloud-python/issues/17786)
+* **sqlalchemy-bigquery:** update literal binds test for SQLAlchemy 2.0 ([#17029](https://github.com/googleapis/google-cloud-python/issues/17029)) ([74f7a41](https://github.com/googleapis/google-cloud-python/commit/74f7a41fc957f4b8e1de91b193c756b6a99637e4))
+* **sqlalchemy-bigquery:** wrap string in WKT in geography system tests ([#17780](https://github.com/googleapis/google-cloud-python/issues/17780)) ([26d43c1](https://github.com/googleapis/google-cloud-python/commit/26d43c1fd820e058dd016084be2bdb459c288aff))
+
+## [1.17.0](https://github.com/googleapis/google-cloud-python/compare/sqlalchemy-bigquery-v1.16.0...sqlalchemy-bigquery-v1.17.0) (2026-05-06)
+
+
+### Bug Fixes
+
+* Drop support for Python 3.8 and 3.9 (#16956) ([63f6d96c1c5569b5fdaea85dfe995ce280907b98](https://github.com/googleapis/google-cloud-python/commit/63f6d96c1c5569b5fdaea85dfe995ce280907b98))
+* Support Creation of JSON columns (#16733) ([153b82a47b3db8267e5e546b82a04e7d25e941a0](https://github.com/googleapis/google-cloud-python/commit/153b82a47b3db8267e5e546b82a04e7d25e941a0))
+
 
 [pybigquery PyPI History][2]
 
 [2]: https://pypi.org/project/pybigquery/#history
 
+
+## [1.16.0](https://github.com/googleapis/python-bigquery-sqlalchemy/compare/v1.15.0...v1.16.0) (2025-11-05)
+
+
+### Features
+
+* Add support for Python 3.14 ([#1278](https://github.com/googleapis/python-bigquery-sqlalchemy/issues/1278)) ([c09a009](https://github.com/googleapis/python-bigquery-sqlalchemy/commit/c09a00976a70194abb2561753071e3e7b3659d5c))
+* Remove python 3.8 support ([#1215](https://github.com/googleapis/python-bigquery-sqlalchemy/issues/1215)) ([632d6ef](https://github.com/googleapis/python-bigquery-sqlalchemy/commit/632d6ef024bdd1dcb4206e2b111063f79f29b7ba))
 
 ## [1.15.0](https://github.com/googleapis/python-bigquery-sqlalchemy/compare/v1.14.1...v1.15.0) (2025-06-18)
 

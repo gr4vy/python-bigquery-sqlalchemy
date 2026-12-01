@@ -118,7 +118,7 @@ def test_typed_parameters(faux_conn, type_, val, btype, vrep):
     table = setup_table(faux_conn, "t", sqlalchemy.Column(col_name, type_))
 
     assert faux_conn.test_data["execute"].pop()[0].strip() == (
-        f"CREATE TABLE `t` (\n" f"\t`{col_name}` {btype}\n" f")"
+        f"CREATE TABLE `t` (\n\t`{col_name}` {btype}\n)"
     )
 
     faux_conn.execute(table.insert().values(**{col_name: val}))
@@ -409,6 +409,7 @@ def test_literal_binds_kwarg_with_an_IN_operator_252(faux_conn):
 @pytest.mark.parametrize("alias", [True, False])
 def test_unnest(faux_conn, alias):
     from sqlalchemy import String
+
     from sqlalchemy_bigquery import ARRAY
 
     table = setup_table(faux_conn, "t", sqlalchemy.Column("objects", ARRAY(String)))
@@ -426,6 +427,7 @@ def test_unnest(faux_conn, alias):
 @pytest.mark.parametrize("alias", [True, False])
 def test_table_valued_alias_w_multiple_references_to_the_same_table(faux_conn, alias):
     from sqlalchemy import String
+
     from sqlalchemy_bigquery import ARRAY
 
     table = setup_table(faux_conn, "t", sqlalchemy.Column("objects", ARRAY(String)))
